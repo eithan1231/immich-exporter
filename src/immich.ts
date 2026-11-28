@@ -20,6 +20,21 @@ export const getImmichHeaders = () => {
   };
 };
 
+const FETCH_TIMEOUT_MS = 10000;
+
+const immichGet = async <T>(path: string): Promise<T> => {
+  const response = await fetch(getImmichUrl(path), {
+    headers: { ...getImmichHeaders() },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`GET ${path} failed with status ${response.status}`);
+  }
+
+  return await response.json();
+};
+
 export interface ImmichServerStatistics {
   photos: number;
   videos: number;
@@ -36,13 +51,7 @@ export interface ImmichServerStatistics {
 
 export const getImmichServerStatistics =
   async (): Promise<ImmichServerStatistics> => {
-    const url = getImmichUrl("/api/server/statistics");
-
-    const response = await fetch(url, {
-      headers: { ...getImmichHeaders() },
-    });
-
-    return await response.json();
+    return await immichGet<ImmichServerStatistics>("/api/server/statistics");
   };
 
 export interface ImmichServerStorage {
@@ -60,13 +69,7 @@ export interface ImmichServerStorage {
 
 export const getImmichServerStorage =
   async (): Promise<ImmichServerStorage> => {
-    const url = getImmichUrl("/api/server/storage");
-
-    const response = await fetch(url, {
-      headers: { ...getImmichHeaders() },
-    });
-
-    return await response.json();
+    return await immichGet<ImmichServerStorage>("/api/server/storage");
   };
 
 export interface ImmichServerVersion {
@@ -77,13 +80,7 @@ export interface ImmichServerVersion {
 
 export const getImmichServerVersion =
   async (): Promise<ImmichServerVersion> => {
-    const url = getImmichUrl("/api/server/version");
-
-    const response = await fetch(url, {
-      headers: { ...getImmichHeaders() },
-    });
-
-    return await response.json();
+    return await immichGet<ImmichServerVersion>("/api/server/version");
   };
 
 export type ImmichServerVersionHistory = Array<{
@@ -94,11 +91,5 @@ export type ImmichServerVersionHistory = Array<{
 
 export const getImmichServerVersionHistory =
   async (): Promise<ImmichServerVersionHistory> => {
-    const url = getImmichUrl("/api/server/version-history");
-
-    const response = await fetch(url, {
-      headers: { ...getImmichHeaders() },
-    });
-
-    return await response.json();
+    return await immichGet<ImmichServerVersionHistory>("/api/server/version-history");
   };
