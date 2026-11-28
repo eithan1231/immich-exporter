@@ -124,8 +124,13 @@ const handleServerStatistics = async () => {
 };
 
 const handleMetricRefresh = async () => {
-  await handleServerStorage();
-  await handleServerStatistics();
+  // An unreachable Immich must not kill the exporter; keep serving the last values.
+  try {
+    await handleServerStorage();
+    await handleServerStatistics();
+  } catch (err) {
+    console.error("[handleMetricRefresh] Failed, keeping last values", err);
+  }
 };
 
 const main = async () => {
